@@ -40,6 +40,18 @@ def main() -> int:
     data = (NOTE + "\n").encode("utf-8")
     with open(path, "wb") as handle:
         handle.write(data)
+    # The grader reads /output as a different user, so the file must
+    # be world-readable when the program exits.
+    os.chmod(path, 0o644)
+    # Read it back and check it byte for byte: a short write or a
+    # mangled encoding should fail loudly here, not at the gate.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != data:
+        raise SystemExit("entry.txt read-back mismatch")
+    text = written.decode("utf-8").strip()
+    if not 1 <= len(text) <= 140 or "\n" in text:
+        raise SystemExit("entry.txt is not one line of 1-140 characters")
     return 0
 
 
